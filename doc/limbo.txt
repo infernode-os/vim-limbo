@@ -1,0 +1,21 @@
+*limbo.txt*	Limbo, the Inferno shell and mk, from the InferNode project
+
+The filetypes limbo, infernosh and mk, for an Inferno or InferNode tree.
+
+						*g:limbo_root*
+g:limbo_root		The tree. Unset: $ROOT, else the nearest directory
+			above the file holding module/sys.m.
+
+						*g:limbo_compiler*
+g:limbo_compiler	The native limbo. Unset: the tree's own for this
+			machine (Linux/amd64/bin/limbo and so on), else
+			limbo on PATH.
+
+:make in a Limbo file checks it with "limbo -e -w", writing nothing; its
+errors and warnings go to the quickfix list. In a mkfile it runs
+"mk install" in the file's directory with the tree's tools on PATH.
+
+gf, [i and [I follow include "x.m" beside the file and in the tree's
+module/.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

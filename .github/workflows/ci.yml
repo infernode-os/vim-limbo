@@ -1,0 +1,49 @@
+name: CI
+
+# The runtime files under Vim and Neovim, against every Limbo, mk and
+# Inferno shell file of the InferNode tree pinned below, and :make with
+# that tree's native limbo.
+
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      # infernode-os/infernode. Move it when Limbo's lexer or the
+      # compiler's messages change and the files here follow.
+      INFERNODE_REF: d66ec50207ea3c291b8be5229c926773fe2663e4
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        path: vim-limbo
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: infernode-os/infernode
+        ref: ${{ env.INFERNODE_REF }}
+        path: infernode
+
+    - name: Install Vim and Neovim
+      run: sudo apt-get update && sudo apt-get install -y vim-nox neovim
+
+    - name: Build the native limbo
+      working-directory: infernode
+      run: |
+        export ROOT=$PWD SYSHOST=Linux OBJTYPE=amd64
+        export PATH=$ROOT/Linux/amd64/bin:$PATH
+        ./makemk.sh
+        for d in lib9 libbio libmath libmp libsec limbo; do (cd $d && mk install) || exit 1; done
+        test -x Linux/amd64/bin/limbo
+
+    - name: Test
+      run: INFERNODE=$PWD/infernode sh vim-limbo/test/run.sh
