@@ -62,6 +62,13 @@ Limbo, mk and shell file of the tree loaded with none ending inside an
 open region, and `:make` with the tree's limbo. Without `INFERNODE` the
 tree's part is skipped.
 
+## Releasing
+
+Actions > Release > Run workflow, with the version (`0.1.1`): every test
+runs on main and, if they pass, the commit is tagged `v<version>`. Plugin managers take the repository and its tags.
+Every night the tests also run against InferNode's master, and an issue
+labelled `canary` stays open while they fail there.
+
 ## Notices
 
 Inferno® Operating System, originally by Bell Labs (Lucent), then Vita
